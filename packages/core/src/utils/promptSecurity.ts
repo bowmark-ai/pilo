@@ -15,6 +15,7 @@ export enum ExternalContentLabel {
   ExtractResult = "extract-result",
   TabstackContent = "tabstack-content",
   ValidatorFeedback = "validator-feedback",
+  Cheatsheet = "cheatsheet",
 }
 
 /** Reminder appended after search results to encourage visiting actual pages. */

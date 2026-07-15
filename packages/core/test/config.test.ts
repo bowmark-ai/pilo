@@ -200,6 +200,9 @@ describe("ConfigManager", () => {
         "parallel_api_key",
         "tabstack_api_key",
         "tabstack_api_url",
+        "cheatsheet_provider",
+        "cheatsheet_api_url",
+        "cheatsheet_api_key",
         "upload_allowed_paths",
       ];
 

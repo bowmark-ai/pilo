@@ -45,6 +45,9 @@ export type LoggerType = (typeof LOGGERS)[number];
 export const SEARCH_PROVIDERS = ["none", "duckduckgo", "google", "bing", "parallel-api"] as const;
 export type SearchProviderName = (typeof SEARCH_PROVIDERS)[number];
 
+export const CHEATSHEET_PROVIDERS = ["none", "bowmark"] as const;
+export type CheatsheetProviderName = (typeof CHEATSHEET_PROVIDERS)[number];
+
 export type ConfigFieldType = "string" | "string[]" | "number" | "boolean" | "enum";
 
 export type ConfigCategory =
@@ -57,7 +60,8 @@ export type ConfigCategory =
   | "navigation"
   | "action"
   | "search"
-  | "tabstack";
+  | "tabstack"
+  | "cheatsheet";
 
 // =============================================================================
 // PiloConfig Interface (Manual for Readability)
@@ -140,6 +144,11 @@ export interface PiloConfig {
   // Tabstack Configuration
   tabstack_api_key?: string;
   tabstack_api_url?: string;
+
+  // Cheatsheet Configuration
+  cheatsheet_provider?: CheatsheetProviderName;
+  cheatsheet_api_url?: string;
+  cheatsheet_api_key?: string;
 }
 
 /** PiloConfigResolved type - output type (defaults applied) */
@@ -219,6 +228,11 @@ export interface PiloConfigResolved {
   // Tabstack Configuration
   tabstack_api_key?: string;
   tabstack_api_url?: string;
+
+  // Cheatsheet Configuration
+  cheatsheet_provider: CheatsheetProviderName;
+  cheatsheet_api_url?: string;
+  cheatsheet_api_key?: string;
 }
 
 export type ConfigKey = keyof PiloConfigResolved;
@@ -751,6 +765,35 @@ export const FIELDS: Record<ConfigKey, FieldDef> = {
     description: "Tabstack API base URL (default: https://api.tabstack.ai)",
     category: "tabstack",
   },
+
+  // Cheatsheet Configuration
+  cheatsheet_provider: {
+    default: "none",
+    type: "enum",
+    values: CHEATSHEET_PROVIDERS,
+    cli: "--cheatsheet-provider",
+    placeholder: "name",
+    env: ["PILO_CHEATSHEET_PROVIDER"],
+    description:
+      "Cheatsheet provider for per-site navigation guides injected into the agent's context (none disables it)",
+    category: "cheatsheet",
+  },
+  cheatsheet_api_url: {
+    type: "string",
+    cli: "--cheatsheet-api-url",
+    placeholder: "url",
+    env: ["CHEATSHEET_API_URL"],
+    description: "Cheatsheet provider API base URL (default: the provider's hosted endpoint)",
+    category: "cheatsheet",
+  },
+  cheatsheet_api_key: {
+    type: "string",
+    cli: "--cheatsheet-api-key",
+    placeholder: "key",
+    env: ["CHEATSHEET_API_KEY", "BOWMARK_API_KEY"],
+    description: "Optional cheatsheet provider API key (raises rate limits; anonymous otherwise)",
+    category: "cheatsheet",
+  },
 };
 
 // =============================================================================
@@ -797,6 +840,7 @@ function buildDefaults(): PiloConfigResolved {
     "unsafe_mode",
     "upload_allowed_paths",
     "search_provider",
+    "cheatsheet_provider",
   ];
 
   for (const field of requiredFields) {

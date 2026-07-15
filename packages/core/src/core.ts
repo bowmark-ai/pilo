@@ -75,8 +75,8 @@ export type { NavigationRetryConfig } from "./browser/navigationRetry.js";
 export { calculateTimeout, DEFAULT_NAVIGATION_RETRY_CONFIG } from "./browser/navigationRetry.js";
 
 // Config system - single source of truth (browser-compatible)
-export { getConfigDefaults, SEARCH_PROVIDERS } from "./config/defaults.js";
-export type { SearchProviderName } from "./config/defaults.js";
+export { getConfigDefaults, SEARCH_PROVIDERS, CHEATSHEET_PROVIDERS } from "./config/defaults.js";
+export type { SearchProviderName, CheatsheetProviderName } from "./config/defaults.js";
 
 // Internal constants (not configurable via env/CLI)
 export {

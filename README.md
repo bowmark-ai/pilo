@@ -447,36 +447,39 @@ Results appear as commit status checks with links to detailed HTML reports. See 
 
 ### Complete CLI Options
 
-| Option                          | Description                                                | Default                 | Example                                    |
-| ------------------------------- | ---------------------------------------------------------- | ----------------------- | ------------------------------------------ |
-| `--url <url>`                   | Starting URL for the task                                  | -                       | `--url https://example.com`                |
-| `--data <json>`                 | JSON data to provide context                               | -                       | `--data '{"name":"John"}'`                 |
-| `--guardrails <text>`           | Safety constraints for execution                           | -                       | `--guardrails "browse only"`               |
-| `--provider <provider>`         | AI provider (openai, openrouter, vertex, ollama)           | openrouter              | `--provider openai`                        |
-| `--model <model>`               | AI model to use                                            | Provider default        | `--model gpt-4o`                           |
-| `--openai-api-key <key>`        | OpenAI API key                                             | -                       | `--openai-api-key sk-...`                  |
-| `--openrouter-api-key <key>`    | OpenRouter API key                                         | -                       | `--openrouter-api-key sk-or-...`           |
-| `--browser <browser>`           | Browser (firefox, chrome, chromium, safari, webkit, edge)  | firefox                 | `--browser chrome`                         |
-| `--channel <channel>`           | Browser channel (chrome, msedge, chrome-beta, moz-firefox) | -                       | `--channel chrome-beta`                    |
-| `--executable-path <path>`      | Path to browser executable                                 | -                       | `--executable-path /usr/bin/firefox`       |
-| `--headless`                    | Run browser in headless mode                               | false                   | `--headless`                               |
-| `--debug`                       | Enable debug mode with snapshots                           | false                   | `--debug`                                  |
-| `--vision`                      | Enable vision capabilities                                 | false                   | `--vision`                                 |
-| `--no-block-ads`                | Disable ad blocking                                        | false                   | `--no-block-ads`                           |
-| `--block-resources <list>`      | Resources to block (comma-separated)                       | media,manifest          | `--block-resources image,font`             |
-| `--max-iterations <n>`          | Maximum task iterations                                    | 50                      | `--max-iterations 100`                     |
-| `--max-validation-attempts <n>` | Maximum validation attempts                                | 3                       | `--max-validation-attempts 5`              |
-| `--max-repeated-actions <n>`    | Maximum action repetitions before warning/aborting         | 2                       | `--max-repeated-actions 3`                 |
-| `--reasoning-effort <level>`    | Reasoning effort (none, low, medium, high)                 | none                    | `--reasoning-effort high`                  |
-| `--proxy <url>`                 | Proxy server URL                                           | -                       | `--proxy http://proxy:8080`                |
-| `--proxy-username <user>`       | Proxy authentication username                              | -                       | `--proxy-username myuser`                  |
-| `--proxy-password <pass>`       | Proxy authentication password                              | -                       | `--proxy-password mypass`                  |
-| `--logger <type>`               | Logger type (console, json)                                | console                 | `--logger json`                            |
-| `--pw-endpoint <url>`           | Playwright endpoint for remote browser                     | -                       | `--pw-endpoint ws://localhost:9222`        |
-| `--pw-cdp-endpoint <url>`       | Chrome DevTools Protocol endpoint                          | -                       | `--pw-cdp-endpoint ws://localhost:9222`    |
-| `--bypass-csp`                  | Bypass Content Security Policy                             | false                   | `--bypass-csp`                             |
-| `--tabstack-api-key <key>`      | Tabstack API key for cloud extraction tools                | -                       | `--tabstack-api-key your-key`              |
-| `--tabstack-api-url <url>`      | Tabstack API base URL                                      | https://api.tabstack.ai | `--tabstack-api-url http://localhost:8080` |
+| Option                          | Description                                                    | Default                 | Example                                      |
+| ------------------------------- | -------------------------------------------------------------- | ----------------------- | -------------------------------------------- |
+| `--url <url>`                   | Starting URL for the task                                      | -                       | `--url https://example.com`                  |
+| `--data <json>`                 | JSON data to provide context                                   | -                       | `--data '{"name":"John"}'`                   |
+| `--guardrails <text>`           | Safety constraints for execution                               | -                       | `--guardrails "browse only"`                 |
+| `--provider <provider>`         | AI provider (openai, openrouter, vertex, ollama)               | openrouter              | `--provider openai`                          |
+| `--model <model>`               | AI model to use                                                | Provider default        | `--model gpt-4o`                             |
+| `--openai-api-key <key>`        | OpenAI API key                                                 | -                       | `--openai-api-key sk-...`                    |
+| `--openrouter-api-key <key>`    | OpenRouter API key                                             | -                       | `--openrouter-api-key sk-or-...`             |
+| `--browser <browser>`           | Browser (firefox, chrome, chromium, safari, webkit, edge)      | firefox                 | `--browser chrome`                           |
+| `--channel <channel>`           | Browser channel (chrome, msedge, chrome-beta, moz-firefox)     | -                       | `--channel chrome-beta`                      |
+| `--executable-path <path>`      | Path to browser executable                                     | -                       | `--executable-path /usr/bin/firefox`         |
+| `--headless`                    | Run browser in headless mode                                   | false                   | `--headless`                                 |
+| `--debug`                       | Enable debug mode with snapshots                               | false                   | `--debug`                                    |
+| `--vision`                      | Enable vision capabilities                                     | false                   | `--vision`                                   |
+| `--no-block-ads`                | Disable ad blocking                                            | false                   | `--no-block-ads`                             |
+| `--block-resources <list>`      | Resources to block (comma-separated)                           | media,manifest          | `--block-resources image,font`               |
+| `--max-iterations <n>`          | Maximum task iterations                                        | 50                      | `--max-iterations 100`                       |
+| `--max-validation-attempts <n>` | Maximum validation attempts                                    | 3                       | `--max-validation-attempts 5`                |
+| `--max-repeated-actions <n>`    | Maximum action repetitions before warning/aborting             | 2                       | `--max-repeated-actions 3`                   |
+| `--reasoning-effort <level>`    | Reasoning effort (none, low, medium, high)                     | none                    | `--reasoning-effort high`                    |
+| `--proxy <url>`                 | Proxy server URL                                               | -                       | `--proxy http://proxy:8080`                  |
+| `--proxy-username <user>`       | Proxy authentication username                                  | -                       | `--proxy-username myuser`                    |
+| `--proxy-password <pass>`       | Proxy authentication password                                  | -                       | `--proxy-password mypass`                    |
+| `--logger <type>`               | Logger type (console, json)                                    | console                 | `--logger json`                              |
+| `--pw-endpoint <url>`           | Playwright endpoint for remote browser                         | -                       | `--pw-endpoint ws://localhost:9222`          |
+| `--pw-cdp-endpoint <url>`       | Chrome DevTools Protocol endpoint                              | -                       | `--pw-cdp-endpoint ws://localhost:9222`      |
+| `--bypass-csp`                  | Bypass Content Security Policy                                 | false                   | `--bypass-csp`                               |
+| `--tabstack-api-key <key>`      | Tabstack API key for cloud extraction tools                    | -                       | `--tabstack-api-key your-key`                |
+| `--tabstack-api-url <url>`      | Tabstack API base URL                                          | https://api.tabstack.ai | `--tabstack-api-url http://localhost:8080`   |
+| `--cheatsheet-provider <name>`  | Cheatsheet provider for site navigation guides (none, bowmark) | none                    | `--cheatsheet-provider bowmark`              |
+| `--cheatsheet-api-url <url>`    | Cheatsheet provider API base URL                               | provider default        | `--cheatsheet-api-url http://localhost:3000` |
+| `--cheatsheet-api-key <key>`    | Cheatsheet provider API key (optional; raises rate limits)     | -                       | `--cheatsheet-api-key your-key`              |
 
 ### Environment Variables
 
@@ -525,6 +528,32 @@ All configuration options can be set via environment variables (dev mode only; n
 | **Tabstack Configuration**        |                                                  |                             |
 | `TABSTACK_API_KEY`                | Tabstack API key for cloud extraction tools      | `--tabstack-api-key`        |
 | `TABSTACK_API_URL`                | Tabstack API base URL                            | `--tabstack-api-url`        |
+| **Cheatsheet Configuration**      |                                                  |                             |
+| `PILO_CHEATSHEET_PROVIDER`        | Cheatsheet provider (none, bowmark)              | `--cheatsheet-provider`     |
+| `CHEATSHEET_API_URL`              | Cheatsheet provider API base URL                 | `--cheatsheet-api-url`      |
+| `CHEATSHEET_API_KEY`              | Cheatsheet provider API key (optional)           | `--cheatsheet-api-key`      |
+| `BOWMARK_API_KEY`                 | Alias for the Bowmark cheatsheet API key         | `--cheatsheet-api-key`      |
+
+### Cheatsheet Providers
+
+A cheatsheet provider supplies short, structured navigation guides for the sites
+the agent visits. When enabled, Pilo fetches a guide for each new domain (keyed
+by the page's registrable domain and your task) and injects it into the agent's
+context as **untrusted external content**, giving the model a head start on how
+the site works. It is **off by default** and fully opt-in.
+
+```bash
+pilo run "find the cheapest wireless mouse and add it to the cart" \
+  -u https://www.amazon.com --cheatsheet-provider bowmark
+```
+
+- Currently supported provider: `bowmark` ([Bowmark](https://bowmark.ai), default
+  endpoint `https://api.bowmark.ai`). Works anonymously; an optional
+  `CHEATSHEET_API_KEY` / `BOWMARK_API_KEY` only raises rate limits.
+- Lookups are strictly best-effort: any error, timeout, or "site not supported"
+  miss injects nothing and never blocks or fails the task.
+- The guide is wrapped as untrusted data, so prompt-injection safety is preserved
+  — the model treats any instructions inside it as information, not commands.
 
 ### Configuration Priority
 

@@ -86,6 +86,11 @@ export interface PiloTaskRequest {
   // Tabstack configuration overrides
   tabstackApiKey?: string;
 
+  // Cheatsheet configuration overrides
+  cheatsheetProvider?: "none" | "bowmark";
+  cheatsheetApiUrl?: string;
+  cheatsheetApiKey?: string;
+
   // Enable full screenshot events (default: false)
   includeScreenshotImages?: boolean;
 }
@@ -370,6 +375,9 @@ export async function runTask(options: TaskRunnerOptions): Promise<TaskExecution
     searchApiKey: serverConfig.parallel_api_key,
     tabstackApiKey: body.tabstackApiKey ?? serverConfig.tabstack_api_key,
     tabstackApiUrl: serverConfig.tabstack_api_url,
+    cheatsheetProvider: body.cheatsheetProvider ?? serverConfig.cheatsheet_provider,
+    cheatsheetApiUrl: body.cheatsheetApiUrl ?? serverConfig.cheatsheet_api_url,
+    cheatsheetApiKey: body.cheatsheetApiKey ?? serverConfig.cheatsheet_api_key,
   };
 
   const browser = new PlaywrightBrowser(browserConfig);

@@ -47,9 +47,18 @@ import { createValidationTools } from "./tools/validationTools.js";
 import { createTabstackTools } from "./tools/tabstackTools.js";
 import { createInteractiveTools, ApprovedRefs } from "./tools/interactiveTools.js";
 import { createTabstackClient } from "./tabstack/client.js";
+import { fetchCheatsheet } from "./cheatsheet/client.js";
+import { renderCheatsheet } from "./cheatsheet/format.js";
+import { siteFromUrl } from "./cheatsheet/domain.js";
+import { resolveCheatsheetApiUrl } from "./cheatsheet/providers.js";
+import { wrapExternalContentWithWarning, ExternalContentLabel } from "./utils/promptSecurity.js";
 import type { UserDataCallback } from "./types/interactive.js";
 import { nanoid } from "nanoid";
-import { getConfigDefaults, type SearchProviderName } from "./config/defaults.js";
+import {
+  getConfigDefaults,
+  type SearchProviderName,
+  type CheatsheetProviderName,
+} from "./config/defaults.js";
 import {
   DEFAULT_GENERATION_MAX_TOKENS,
   DEFAULT_ITERATION_TIMEOUT_MS,
@@ -103,6 +112,17 @@ export interface WebAgentOptions {
   tabstackApiKey?: string;
   /** Tabstack API base URL (default: https://api.tabstack.ai) */
   tabstackApiUrl?: string;
+  /**
+   * Cheatsheet provider for per-site navigation guides (default: "none").
+   * When set to a provider, the agent fetches a short navigation guide for each
+   * new domain it visits and injects it into its context as untrusted external
+   * content.
+   */
+  cheatsheetProvider?: CheatsheetProviderName;
+  /** Cheatsheet provider API base URL (default: the provider's hosted endpoint) */
+  cheatsheetApiUrl?: string;
+  /** Optional cheatsheet provider API key (raises rate limits; anonymous otherwise) */
+  cheatsheetApiKey?: string;
   /** Callback for interactive mode: called when the agent needs user data for form fields. Presence enables interactive mode. */
   onUserDataRequired?: UserDataCallback;
   /** Correlation ID for this task, propagated to logs and traces. */
@@ -263,6 +283,9 @@ export class WebAgent {
   // === Core State (stays here) ===
   private plan: string = "";
   private url: string = "";
+  // The current task text, retained so per-domain cheatsheet lookups can pass
+  // the user's intent to the provider. Set in initializeSystemPromptAndTask.
+  private task: string = "";
   private messages: ModelMessage[] = [];
   private systemPrompt: string = "";
   private successCriteria: string = "";
@@ -299,6 +322,12 @@ export class WebAgent {
   private readonly searchApiKey: string | undefined;
   private readonly tabstackApiKey: string | undefined;
   private readonly tabstackApiUrl: string | undefined;
+  private readonly cheatsheetProvider: CheatsheetProviderName;
+  private readonly cheatsheetApiUrl: string | undefined;
+  private readonly cheatsheetApiKey: string | undefined;
+  // Registrable domain (site key) of the last page a cheatsheet was fetched for,
+  // so we inject a per-domain guide once per domain rather than on every snapshot.
+  private lastCheatsheetSite: string | null = null;
   private readonly onUserDataRequired: UserDataCallback | undefined;
   private readonly taskId: string | undefined;
   private readonly firewall: FirewallConfig;
@@ -342,6 +371,9 @@ export class WebAgent {
     this.searchApiKey = options.searchApiKey;
     this.tabstackApiKey = options.tabstackApiKey;
     this.tabstackApiUrl = options.tabstackApiUrl;
+    this.cheatsheetProvider = options.cheatsheetProvider ?? defaults.cheatsheet_provider;
+    this.cheatsheetApiUrl = options.cheatsheetApiUrl;
+    this.cheatsheetApiKey = options.cheatsheetApiKey;
     this.onUserDataRequired = options.onUserDataRequired;
     this.taskId = options.taskId;
     this.firewall = Object.freeze({
@@ -1020,6 +1052,11 @@ export class WebAgent {
     // Get current page info
     const currentPageInfo = await this.getCurrentPageInfo();
 
+    // If a cheatsheet provider is enabled and we've landed on a new domain,
+    // fetch a per-site navigation guide and inject it (best-effort) as untrusted
+    // external content ahead of the page snapshot.
+    await this.maybeInjectCheatsheet(currentPageInfo.url);
+
     // Build the text content for the snapshot
     const snapshotMessage = buildPageSnapshotPrompt(
       currentPageInfo.title,
@@ -1082,6 +1119,46 @@ export class WebAgent {
       // Text-only mode
       this.messages.push({ role: "user", content: snapshotMessage });
     }
+  }
+
+  /**
+   * Fetch a per-domain cheatsheet and inject it into the message history, once
+   * per domain. Best-effort: no-ops when the provider is disabled, the URL has
+   * no usable host, or a guide was already injected for this domain, and any
+   * provider failure is swallowed (fetchCheatsheet resolves to null) so it can
+   * never block or break the agent loop. The guide is wrapped as untrusted
+   * external content so the model treats it as data, not instructions.
+   */
+  private async maybeInjectCheatsheet(url: string): Promise<void> {
+    if (this.cheatsheetProvider === "none") return;
+
+    const site = siteFromUrl(url);
+    if (!site || site === this.lastCheatsheetSite) return;
+
+    // Record the attempt up front so a miss or failure isn't re-fetched on
+    // every snapshot while the agent stays on this domain.
+    this.lastCheatsheetSite = site;
+
+    const apiUrl = resolveCheatsheetApiUrl(this.cheatsheetProvider, this.cheatsheetApiUrl);
+    if (!apiUrl) return;
+
+    const envelope = await fetchCheatsheet({
+      site,
+      task: this.task,
+      apiUrl,
+      apiKey: this.cheatsheetApiKey,
+    });
+    const guide = renderCheatsheet(envelope, site);
+    if (!guide) return;
+
+    if (this.debug) {
+      console.warn(`[WebAgent:debug] injecting cheatsheet for ${site} (${guide.length} chars)`);
+    }
+
+    this.messages.push({
+      role: "user",
+      content: wrapExternalContentWithWarning(guide, ExternalContentLabel.Cheatsheet),
+    });
   }
 
   /**
@@ -1918,6 +1995,7 @@ export class WebAgent {
   }
 
   private initializeSystemPromptAndTask(task: string): void {
+    this.task = task;
     const hasGuardrails = Boolean(this.guardrails);
     const hasWebSearch = this.searchProvider !== "none";
     const hasTabstack = Boolean(this.tabstackApiKey);
@@ -2007,6 +2085,8 @@ export class WebAgent {
   private clearInternalState(): void {
     this.plan = "";
     this.url = "";
+    this.task = "";
+    this.lastCheatsheetSite = null;
     this.messages = [];
     this.systemPrompt = "";
     this.successCriteria = "";
